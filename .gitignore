@@ -1,0 +1,16 @@
+# Personal applicant workspaces & runtime artifacts
+.apply-anywhere/
+runs/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python & test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/

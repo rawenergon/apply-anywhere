@@ -1,0 +1,25 @@
+id,name,country,aggregator,portal_url,fee_usd,fee_waiver_supported,cap_limit,degree_track,priority,notes
+aalto-fi,Aalto University (Studyinfo.fi Joint Application),Finland,studyinfo,https://studyinfo.fi/,0,true,6,B.Sc Data Science / Design,1,Zero application fee via Studyinfo; check spring/autumn intake windows
+berea,Berea College (Direct International Portal),USA,direct_slate,https://admissions.berea.edu/apply/,0,true,0,B.A./B.S. Computer Science,1,$0 application fee for all international applicants; full tuition funding model
+carleton,Carleton College (via Common App),USA,common_app,https://apply.commonapp.org/createaccount,0,true,20,B.A. Computer Science,1,$0 application fee
+colby,Colby College (via Common App),USA,common_app,https://apply.commonapp.org/createaccount,0,true,20,B.A. Computer Science,1,$0 application fee; meets 100% demonstrated need
+grinnell,Grinnell College (via Common App),USA,common_app,https://apply.commonapp.org/createaccount,0,true,20,B.A. Computer Science,1,$0 application fee; meets 100% demonstrated need
+harvard,Harvard University (via Common App),USA,common_app,https://apply.commonapp.org/createaccount,85,true,20,A.B. Computer Science (English),1,Need-blind for internationals; Common App fee waiver + alternate aid form
+mit,Massachusetts Institute of Technology (MIT),USA,mit_portal,https://apply.mitadmissions.org/account/register?r=https://apply.mitadmissions.org/portal/apply,75,true,0,B.S. CS & Engineering (English),1,Need-blind; direct MIT fee waiver inside portal; SAT/ACT + English test
+hse-ru,HSE University (Moscow / St. Petersburg),Russia,direct,https://admissions.hse.ru/en/undergraduate-apply/,0,true,0,B.Sc. CS / Data Science (English),1,$0 application fee; Olympiad/Gov Scholarship quota available
+msu-ru,Lomonosov Moscow State University,Russia,direct,https://www.msu.ru/en/,0,true,0,B.Sc. Computational Math & Cybernetics / CS,2,$0 application fee for international online portal
+studielink,Studielink (Netherlands Universities),Netherlands,studielink,https://www.studielink.nl/,0,true,4,Undergraduate CS (English),1,Free portal registration; requires passport/ID verification
+tuni-fi,Tampere University (Studyinfo.fi),Finland,studyinfo,https://studyinfo.fi/,0,true,6,B.Sc Computing (English),1,Included in Finnish Studyinfo joint form
+tu-munich,Technical University of Munich (TUMonline),Germany,direct,https://campus.tum.de/,0,true,0,B.Sc Informatics,2,Zero TUM portal fee; check Uni-Assist VPD requirement for non-EU diplomas
+common-app,Common App (Up to 20 US/Global Universities),USA,common_app,https://apply.commonapp.org/createaccount,75,true,20,Undergraduate CS/Design,1,Use Common App fee waiver for low-income applicants
+uopeople,University of the People,Global,direct,https://apply.uopeople.edu/,60,true,0,B.Sc Computer Science (English),2,Scholarship/fee waiver available
+cuet-ug,CUET-UG (Central & Participating Indian Universities),India,nta_cuet,https://cuet.nta.nic.in/,12,false,0,B.Tech / B.Sc CS,1,National entrance exam portal in India
+jac-delhi,JAC Delhi (DTU / NSUT / IIIT-D / IGDTUW),India,jac_delhi,https://jacdelhi.admissions.nic.in/,18,false,0,B.Tech CS/Design,1,Delhi state engineering counseling portal
+ucas,UCAS (Up to 5 UK Universities),UK,ucas,https://www.ucas.com/undergraduate/applying-to-university,36,false,5,Undergraduate CS (English),2,Requires predicted grades + academic reference
+nu-kz,Nazarbayev University (Astana),Central Asia (Kazakhstan),direct,https://admissions.nu.edu.kz/,30,false,0,B.Sc. Computer Science (English),1,Taught in English; requires SAT/ACT or NUET + IELTS/TOEFL
+auca-kg,American University of Central Asia (Bishkek),Central Asia (Kyrgyzstan),direct,https://auca.kg/,50,false,0,B.Sc. Software Engineering (English),2,Taught in English; SAT/ACT or AUCA exam + IELTS/TOEFL
+tuj-jp,Temple University Japan Campus (Tokyo),Japan,direct,https://www.tuj.ac.jp/,70,false,0,B.S. Computer Science (English),2,US-accredited English CS degree in Tokyo
+waseda-jp,Waseda University (FSE English Track),Japan,direct,https://www.waseda.jp/fse/en/,200,false,0,B.E. CS & Comm. Eng. (English),2,Requires SAT/ACT + TOEFL/IELTS
+uni-assist,Uni-Assist (Germany Public Universities),Germany,uni_assist,https://my.uni-assist.de/,80,false,0,Undergraduate CS/Tech,2,Central evaluation portal for German universities
+utoronto-ca,University of Toronto (via OUAC),Canada,ouac,https://www.ouac.on.ca/,115,false,0,B.Sc. Computer Science (English),2,Requires passport + transcripts + IELTS/TOEFL
+uba-ar,University of Buenos Aires (UBA - Public),Latin America (Argentina),direct,https://www.uba.ar/,0,true,0,Licenciatura en Ciencias de la Computacion (Spanish),3,$0 public tuition/application; Spanish B2/C1 required

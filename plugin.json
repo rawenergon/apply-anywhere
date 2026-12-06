@@ -1,0 +1,15 @@
+{
+  "name": "apply-anywhere",
+  "displayName": "Apply Anywhere",
+  "version": "1.0.0",
+  "description": "Cross-agent university & scholarship application automation plugin: manage your applicant profile (/addinfo), discover zero-fee and global universities (/list), draft grounded essays (/draft), and auto-fill portals with human-in-the-loop checkpoints (/apply).",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Aditya Raj (rawenergon)"
+  },
+  "suggestedPrompts": [
+    "/init Set up Apply Anywhere in this workspace",
+    "/addinfo Add my personal, academic, and document details",
+    "/list Show $0-fee and waiver-eligible universities to apply"
+  ]
+}

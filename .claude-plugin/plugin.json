@@ -1,0 +1,13 @@
+{
+  "name": "apply-anywhere",
+  "displayName": "Apply Anywhere",
+  "version": "1.0.0",
+  "description": "Universal university & scholarship application automation plugin with /init, /addinfo, /list, /draft, /apply, and /status commands.",
+  "author": {
+    "name": "Aditya Raj (rawenergon)"
+  },
+  "commands": [
+    "./commands"
+  ],
+  "skills": "./skills"
+}

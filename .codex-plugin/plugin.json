@@ -1,0 +1,8 @@
+{
+  "name": "apply-anywhere",
+  "version": "1.0.0",
+  "description": "Cross-agent university & scholarship application automation plugin with /init, /addinfo, /list, /draft, /apply, and /status workflows.",
+  "author": {
+    "name": "Aditya Raj (rawenergon)"
+  }
+}

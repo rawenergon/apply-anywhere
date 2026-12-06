@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "candidate": {
+    "first_name": "",
+    "last_name": "",
+    "full_name": "",
+    "alias": "",
+    "dob": {
+      "iso": "",
+      "dd_mm_yyyy": "",
+      "mm_dd_yyyy": "",
+      "display": "",
+      "year": "",
+      "month_name": "",
+      "month_num": "",
+      "day": ""
+    },
+    "nationality": "",
+    "religion": "",
+    "category": "",
+    "email": "",
+    "phone": "",
+    "address": {
+      "line1": "",
+      "city": "",
+      "district": "",
+      "state": "",
+      "postal_code": "",
+      "country": ""
+    }
+  },
+  "family": {
+    "father_name": "",
+    "father_occupation": "",
+    "mother_name": "",
+    "mother_occupation": "",
+    "annual_family_income_display": "",
+    "fee_waiver_eligible": false
+  },
+  "academics": {
+    "current_grade": "",
+    "intended_degree": "",
+    "current_school": {
+      "name": "",
+      "school_code": "",
+      "board": ""
+    },
+    "standardized_tests": {
+      "sat": null,
+      "act": null,
+      "ielts": null,
+      "toefl": null,
+      "duolingo": null
+    }
+  },
+  "extracurriculars": {
+    "headline": "",
+    "projects": [],
+    "essays": {
+      "bio_short": "",
+      "statement_core": ""
+    }
+  },
+  "documents": {
+    "docs_dir": "",
+    "photo": null,
+    "signature": null,
+    "transcript": null,
+    "passport": null,
+    "certificates": []
+  },
+  "preferences": {
+    "international_student": true,
+    "ask_before_apply": true,
+    "free_or_waiver_only": true,
+    "regions": ["USA", "Europe", "Russia", "Japan", "Canada", "Central Asia", "Latin America"]
+  }
+}
