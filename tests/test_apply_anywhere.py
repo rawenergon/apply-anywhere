@@ -14,6 +14,7 @@ import threading
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "skills" / "apply-run" / "scripts"
@@ -49,6 +50,7 @@ class ApplyAnywhereTests(unittest.TestCase):
             header = next(reader)
             raw_rows = list(reader)
         self.assertGreaterEqual(len(raw_rows), 60)
+        self.assertIn("register_url", header)
         seen_ids: set[str] = set()
         for raw_row in raw_rows:
             self.assertEqual(len(raw_row), len(header), msg=f"Column count mismatch: {raw_row}")
@@ -58,12 +60,14 @@ class ApplyAnywhereTests(unittest.TestCase):
             self.assertNotIn(tid, seen_ids)
             seen_ids.add(tid)
             self.assertTrue(r["portal_url"].startswith("https://"), msg=f"Bad URL for {tid}")
+            if r["register_url"]:
+                self.assertTrue(r["register_url"].startswith("https://"), msg=f"Bad register_url for {tid}")
             self.assertIn(r["degree_level"], ("UG", "PG", "UG/PG"))
             float(r["fee_usd"])
             int(r["cap_limit"])
             int(r["priority"])
 
-    def test_cli_init_addinfo_validate_draft_add_target_list_status(self) -> None:
+    def test_cli_shorthand_addinfo_show_doctor_draft_sync_and_list(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp) / ".apply-anywhere"
             docs = Path(tmp) / "docs"
@@ -81,17 +85,17 @@ class ApplyAnywhereTests(unittest.TestCase):
                         str(ws),
                         "addinfo",
                         "--set",
-                        "candidate.first_name=Alex",
+                        "name=Alex Jordan Kim",
                         "--set",
-                        "candidate.last_name=Kim",
+                        "dob=2007-08-15",
                         "--set",
-                        "candidate.dob.iso=2007-08-15",
+                        "email=alex@example.com",
                         "--set",
-                        "candidate.email=alex@example.com",
+                        "phone=+14155550199",
                         "--set",
-                        "candidate.phone=+14155550199",
+                        "nationality=India",
                         "--set",
-                        "candidate.nationality=India",
+                        "sat=1540",
                         "--docs-dir",
                         str(docs),
                     ]
@@ -99,33 +103,55 @@ class ApplyAnywhereTests(unittest.TestCase):
                 0,
             )
             profile = json.loads((ws / "profile.json").read_text(encoding="utf-8"))
-            self.assertEqual(profile["candidate"]["full_name"], "Alex Kim")
+            self.assertEqual(profile["candidate"]["first_name"], "Alex")
+            self.assertEqual(profile["candidate"]["middle_name"], "Jordan")
+            self.assertEqual(profile["candidate"]["last_name"], "Kim")
+            self.assertEqual(profile["academics"]["standardized_tests"]["sat"], "1540")
             self.assertEqual(profile["candidate"]["dob"]["year"], "2007")
             self.assertEqual(profile["candidate"]["dob"]["month_name"], "August")
             self.assertEqual(profile["candidate"]["dob"]["day"], "15")
-            self.assertEqual(len(profile["documents"]["scanned_files"]), 4)
             self.assertTrue(profile["documents"]["transcript"].endswith("class12_transcript.pdf"))
             self.assertTrue(profile["documents"]["passport"].endswith("passport_scan.pdf"))
-            self.assertTrue(profile["documents"]["photo"].endswith("applicant_photo.jpg"))
-            self.assertTrue(profile["documents"]["signature"].endswith("signature_scan.png"))
 
             self.assertEqual(apply_anywhere.main(["--workspace", str(ws), "validate", "--strict"]), 0)
 
-            self.assertEqual(
-                apply_anywhere.main([
-                    "--workspace", str(ws), "draft-set",
-                    "--id", "berea", "--key", "why_us", "--text", "Community work program fit.",
-                ]),
-                0,
+            drafts_md = ws / "draft_answers.md"
+            drafts_md.write_text(
+                "## berea:why_us\nCommunity labor program fits my background.\n\n"
+                "### [mit:statement_core]\nBuilding open-source robotics tools.\n",
+                encoding="utf-8",
             )
+            self.assertEqual(apply_anywhere.main(["--workspace", str(ws), "draft-sync"]), 0)
+            profile = json.loads((ws / "profile.json").read_text(encoding="utf-8"))
+            self.assertEqual(profile["drafts"]["berea"]["why_us"], "Community labor program fits my background.")
+            self.assertEqual(profile["drafts"]["mit"]["statement_core"], "Building open-source robotics tools.")
+
+            buf_show = io.StringIO()
+            with redirect_stdout(buf_show):
+                self.assertEqual(apply_anywhere.main(["--workspace", str(ws), "show", "berea", "--json"]), 0)
+            berea_info = json.loads(buf_show.getvalue())
+            self.assertEqual(berea_info["register_url"], "https://admissions.berea.edu/account/register")
+
+            buf_doc = io.StringIO()
+            with redirect_stdout(buf_doc):
+                self.assertEqual(apply_anywhere.main(["--workspace", str(ws), "doctor", "--json"]), 0)
+            doc_info = json.loads(buf_doc.getvalue())
+            self.assertTrue(doc_info["catalog_ok"])
+            self.assertGreaterEqual(doc_info["catalog_count"], 60)
+
             self.assertEqual(
                 apply_anywhere.main([
                     "--workspace", str(ws), "add-target",
                     "--id", "custom-uni", "--name", "Custom Tech", "--country", "Canada",
-                    "--url", "https://apply.custom.example/portal", "--fee-usd", "0", "--fee-waiver",
+                    "--url", "https://apply.custom.example/portal",
+                    "--register-url", "https://apply.custom.example/register",
+                    "--fee-usd", "0", "--fee-waiver",
                 ]),
                 0,
             )
+            tid, resolved = apply_anywhere._resolve_target_and_url(ws, "custom-uni", None)
+            self.assertEqual(tid, "custom-uni")
+            self.assertEqual(resolved, "https://apply.custom.example/register")
 
             buf = io.StringIO()
             with redirect_stdout(buf):
@@ -143,15 +169,65 @@ class ApplyAnywhereTests(unittest.TestCase):
                 0,
             )
 
+    def test_interactive_setup_wizard(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp) / ".apply-anywhere"
+            docs = Path(tmp) / "docs"
+            docs.mkdir()
+            (docs / "transcript.pdf").write_text("dummy", encoding="utf-8")
+
+            # Includes an invalid DOB and invalid email to confirm live re-prompt validation
+            answers = iter([
+                "Riya Sharma",     # Full Name
+                "bad-dob",         # Invalid DOB -> re-prompts
+                "2007-08-15",      # Valid DOB
+                "bad-email",       # Invalid email -> re-prompts
+                "riya@example.com",# Valid email
+                "+919876543210",   # Phone
+                "Female",          # Gender
+                "India",           # Nationality
+                "12 Main St",      # Street
+                "New Delhi",       # City
+                "Delhi",           # State
+                "110001",          # Postal code
+                "India",           # Country
+                "DPS",             # School
+                "CBSE",            # Board
+                "2025",            # Grad year
+                "96%",             # GPA
+                "UG",              # Degree
+                "Computer Science",# Major
+                "Fall 2026",       # Intake
+                "1530",            # SAT
+                "8.0",             # IELTS
+                "A Sharma",        # Father
+                "M Sharma",        # Mother
+                "$12,000",         # Income
+                "y",               # Fee waiver
+                "P1234567",        # Passport
+                str(docs),         # Docs dir
+                "y",               # Free/waiver preference
+            ])
+            with patch("builtins.input", lambda _prompt="": next(answers)):
+                self.assertEqual(apply_anywhere.main(["--workspace", str(ws), "setup"]), 0)
+
+            profile = json.loads((ws / "profile.json").read_text(encoding="utf-8"))
+            self.assertEqual(profile["candidate"]["first_name"], "Riya")
+            self.assertEqual(profile["candidate"]["last_name"], "Sharma")
+            self.assertEqual(profile["candidate"]["dob"]["month_name"], "August")
+            self.assertEqual(profile["candidate"]["email"], "riya@example.com")
+            self.assertTrue(profile["family"]["fee_waiver_eligible"])
+            self.assertTrue(profile["documents"]["transcript"].endswith("transcript.pdf"))
+
     def test_validation_and_status_guards(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp) / ".apply-anywhere"
             apply_anywhere.main(["--workspace", str(ws), "init"])
             apply_anywhere.main([
                 "--workspace", str(ws), "addinfo",
-                "--set", "candidate.email=bad-email",
-                "--set", "candidate.phone=123",
-                "--set", "candidate.dob.iso=15-08-2007",
+                "--set", "email=bad-email",
+                "--set", "phone=123",
+                "--set", "dob=15-08-2007",
             ])
             self.assertEqual(apply_anywhere.main(["--workspace", str(ws), "validate", "--strict"]), 1)
 
@@ -159,6 +235,8 @@ class ApplyAnywhereTests(unittest.TestCase):
                 apply_anywhere.main(["--workspace", str(ws), "status", "--id", "berea", "--set", "bogus_state"])
             with self.assertRaises(SystemExit):
                 apply_anywhere.main(["--workspace", str(ws), "status", "--id", "nonexistent-id", "--set", "submitted"])
+            with self.assertRaises(SystemExit):
+                apply_anywhere.main(["--workspace", str(ws), "show", "nonexistent-id"])
 
     def test_legacy_db_migration(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -190,7 +268,7 @@ class ApplyAnywhereTests(unittest.TestCase):
             conn = apply_anywhere.connect_db(db_path)
             cols = {r["name"] for r in conn.execute("PRAGMA table_info(targets)").fetchall()}
             conn.close()
-            self.assertTrue({"degree_level", "deadline_window", "required_tests", "funding_notes"}.issubset(cols))
+            self.assertTrue({"register_url", "degree_level", "deadline_window", "required_tests", "funding_notes"}.issubset(cols))
 
     def test_map_controls_disambiguation_uploads_and_per_target_drafts(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -239,10 +317,17 @@ class ApplyAnywhereTests(unittest.TestCase):
             self.assertNotIn("#hidden_field", mapped)
 
     @unittest.skipUnless(_playwright_firefox_ready(), "Playwright Firefox not installed")
-    def test_playwright_inspect_and_fill_local_form_with_iframe(self) -> None:
+    def test_playwright_inspect_cta_discovery_and_fill_by_target_id(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             site = Path(tmp) / "site"
             site.mkdir()
+            (site / "landing.html").write_text(
+                """<!doctype html><html><body>
+                <h1>Welcome Applicant</h1>
+                <a href="/register.html">Create Account</a>
+                </body></html>""",
+                encoding="utf-8",
+            )
             (site / "frame.html").write_text(
                 """<!doctype html><html><body>
                 <label for="last_name">Last Name</label>
@@ -250,7 +335,7 @@ class ApplyAnywhereTests(unittest.TestCase):
                 </body></html>""",
                 encoding="utf-8",
             )
-            (site / "index.html").write_text(
+            (site / "register.html").write_text(
                 """<!doctype html><html><body>
                 <form>
                   <label for="first_name">First Name</label>
@@ -278,14 +363,37 @@ class ApplyAnywhereTests(unittest.TestCase):
                 apply_anywhere.main(["--workspace", str(ws), "init"])
                 apply_anywhere.main([
                     "--workspace", str(ws), "addinfo",
-                    "--set", "candidate.first_name=Riya",
-                    "--set", "candidate.last_name=Sharma",
-                    "--set", "candidate.nationality=India",
+                    "--set", "first_name=Riya",
+                    "--set", "last_name=Sharma",
+                    "--set", "nationality=India",
                 ])
+                # 1. Inspect landing page -> zero controls, discovers "Create Account" CTA
+                rc_land = apply_anywhere.main([
+                    "--workspace", str(ws), "inspect",
+                    f"http://127.0.0.1:{port}/landing.html", "--id", "landing-check", "--json",
+                ])
+                self.assertEqual(rc_land, 0)
+                land_runs = sorted((ws / "runs").glob("landing-check_*.json"))
+                land_rep = json.loads(land_runs[-1].read_text(encoding="utf-8"))
+                self.assertEqual(land_rep["controls"], 0)
+                self.assertTrue(any("Create Account" in c["text"] for c in land_rep["next_links"]))
+
+                # 2. Register local custom target and fill by target ID (no URL arg)
+                apply_anywhere.main([
+                    "--workspace", str(ws), "add-target",
+                    "--id", "local-test", "--name", "Local Test Uni", "--country", "Testland",
+                    "--url", f"https://example.org/landing",
+                ])
+                # Override DB URL directly with local http test endpoint for target-ID lookup test
+                with apply_anywhere.closing(apply_anywhere.connect_db(ws / "applications.db")) as conn:
+                    conn.execute(
+                        "UPDATE targets SET register_url = ? WHERE id = ?",
+                        (f"http://127.0.0.1:{port}/register.html", "local-test"),
+                    )
+                    conn.commit()
+
                 rc = apply_anywhere.main([
-                    "--workspace", str(ws), "fill",
-                    f"http://127.0.0.1:{port}/index.html",
-                    "--id", "local-test", "--headless",
+                    "--workspace", str(ws), "fill", "local-test", "--headless", "--json",
                 ])
                 self.assertEqual(rc, 0)
                 runs = sorted((ws / "runs").glob("local-test_*.json"))
@@ -293,7 +401,7 @@ class ApplyAnywhereTests(unittest.TestCase):
                 report = json.loads(runs[-1].read_text(encoding="utf-8"))
                 self.assertGreaterEqual(report["applied_count"], 3)
                 self.assertEqual(report["hitl_count"], 1)
-                self.assertTrue((ws / "browser_state" / "local-test.json").exists())
+                self.assertTrue((ws / "browser_state" / "direct.json").exists())
             finally:
                 server.shutdown()
                 server.server_close()

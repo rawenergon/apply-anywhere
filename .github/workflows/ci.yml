@@ -24,5 +24,7 @@ jobs:
         run: |
           cd /tmp
           apply-anywhere --workspace /tmp/aa-smoke init
+          apply-anywhere --workspace /tmp/aa-smoke doctor --json
+          apply-anywhere --workspace /tmp/aa-smoke show berea
           apply-anywhere --workspace /tmp/aa-smoke list --free-only --degree UG
           apply-anywhere --workspace /tmp/aa-smoke validate
