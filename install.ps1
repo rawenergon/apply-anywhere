@@ -18,7 +18,15 @@ if ($ScriptPath -and (Test-Path (Join-Path (Split-Path -Parent $ScriptPath) "plu
 
 function Install-PluginDir([string]$Dest) {
     New-Item -ItemType Directory -Force -Path $Dest | Out-Null
-    Copy-Item -Path "$Source\*" -Destination $Dest -Recurse -Force -Exclude ".git", ".apply-anywhere", "runs", "__pycache__", ".pytest_cache"
+    Copy-Item -Path "$Source\*" -Destination $Dest -Recurse -Force -Exclude ".git", ".apply-anywhere", "runs", "__pycache__", ".pytest_cache", "build", "dist", "*.egg-info", ".venv", "venv"
+    foreach ($dotDir in @(".claude-plugin", ".codex-plugin")) {
+        $srcDot = Join-Path $Source $dotDir
+        if (Test-Path $srcDot) {
+            Copy-Item -Path $srcDot -Destination (Join-Path $Dest $dotDir) -Recurse -Force
+        }
+    }
+    Get-ChildItem -Path $Dest -Include "__pycache__", ".pytest_cache", "build", "dist", "*.egg-info" -Recurse -Force -ErrorAction SilentlyContinue |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host "Installed Apply Anywhere -> $Dest"
 }
 
@@ -42,7 +50,7 @@ try {
     }
 
     if (Get-Command python -ErrorAction SilentlyContinue) {
-        python -m pip install --quiet "$Source" 2>$null
+        python -m pip install --upgrade --quiet "$Source"
         Write-Host "Installed apply-anywhere CLI via pip."
     }
 } finally {

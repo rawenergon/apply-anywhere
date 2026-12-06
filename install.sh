@@ -23,7 +23,8 @@ trap cleanup EXIT
 install_dir() {
   mkdir -p "$1"
   cp -R "$SRC"/. "$1"/
-  rm -rf "$1/.git" "$1/.apply-anywhere" "$1/runs" "$1/__pycache__" "$1/.pytest_cache"
+  rm -rf "$1/.git" "$1/.apply-anywhere" "$1/runs" "$1/__pycache__" "$1/.pytest_cache" "$1/build" "$1/dist" "$1/.venv" "$1/venv"
+  find "$1" \( -name "__pycache__" -o -name "*.egg-info" -o -name ".pytest_cache" \) -exec rm -rf {} + 2>/dev/null || true
   echo "Installed Apply Anywhere -> $1"
 }
 
@@ -46,6 +47,6 @@ if [[ "$TARGET" == "codex" || "$TARGET" == "all" ]]; then
 fi
 
 if command -v python3 >/dev/null 2>&1; then
-  python3 -m pip install --quiet "$SRC" >/dev/null 2>&1 || true
+  python3 -m pip install --upgrade --quiet "$SRC" || true
   echo "Installed apply-anywhere CLI via pip."
 fi

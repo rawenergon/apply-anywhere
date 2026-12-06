@@ -2,7 +2,7 @@
 
 Cross-agent university & scholarship application plugin for **Antigravity**, **Claude Code**, and **OpenAI Codex**.
 
-Turn any folder into a structured application hub with slash commands (`/init`, `/addinfo`, `/list`, `/draft`, `/apply`, `/status`), a curated catalog of `24` global portals (US, Europe, Russia, Japan, Canada, Central Asia, Latin America, India), and a human-in-the-loop (HITL) Playwright draft filler.
+Turn any folder into a structured application hub with slash commands (`/init`, `/addinfo`, `/list`, `/draft`, `/apply`, `/status`), a curated catalog of `65` global universities, scholarship programs, and centralized portals (USA, Europe, UK & Ireland, Canada, Australia, Asia, Russia, Central Asia, Latin America, India), and a persistent-session, human-in-the-loop (HITL) Playwright draft filler.
 
 ---
 
@@ -46,26 +46,29 @@ playwright install firefox
 | Command | Skill ID | What It Does |
 | :--- | :--- | :--- |
 | `/init` | `apply-init` | Creates `.apply-anywhere/` and walks you through adding your personal, academic, family, and document info step-by-step. |
-| `/addinfo` | `apply-addinfo` | Captures personal, family, academic, and project info + indexes your local documents folder. |
-| `/list` | `apply-list` | Lists and filters universities by region, degree track, status, or `$0`/fee-waiver eligibility. |
-| `/draft` | `apply-draft` | Drafts profile-grounded essays into `.apply-anywhere/draft_answers.md` for review first. |
-| `/apply` | `apply-run` | Shows full college details for approval, maps form controls, fills drafts, and pauses before CAPTCHA/OTP/Submit. |
-| `/status` | `apply-status` | Tracks application counts across `queued`, `hitl_review`, and `submitted`. |
+| `/addinfo` | `apply-addinfo` | Captures personal, family, academic, and project info, auto-derives DOB formats, classifies local documents, and validates prerequisites. |
+| `/list` | `apply-list` | Lists and filters universities by region, degree level (`UG`/`PG`), aggregator, status, or `$0`/fee-waiver eligibility. |
+| `/draft` | `apply-draft` | Drafts profile-grounded essays into `.apply-anywhere/draft_answers.md` and saves approved per-school answers via `draft-set`. |
+| `/apply` | `apply-run` | Shows full college details for approval, inspects iframes/ARIA controls, fills verified fields & uploads with persistent sessions, and pauses before CAPTCHA/OTP/Submit. |
+| `/status` | `apply-status` | Tracks application counts across `queued`, `in_progress`, `hitl_review`, `submitted`, `admitted`, `rejected`, and enforces aggregator cap warnings. |
 
 ---
 
 ## Standalone CLI Usage
 
-After installing, you can also run `apply-anywhere` directly in any project directory:
+After installing, run `apply-anywhere` directly in any project directory:
 
 ```bash
 apply-anywhere init
-apply-anywhere addinfo --set "candidate.first_name=Aditya" --set "candidate.email=you@example.com" --docs-dir "./docs"
-apply-anywhere list --free-only
-apply-anywhere list --region Russia
+apply-anywhere addinfo --set "candidate.first_name=Aditya" --set "candidate.dob.iso=2007-08-15" --set "candidate.email=you@example.com" --docs-dir "./docs"
+apply-anywhere validate
+apply-anywhere list --free-only --degree UG
+apply-anywhere list --region Germany --json
+apply-anywhere add-target --id my-uni --name "Custom University" --country Canada --url "https://apply.example.edu/" --fee-usd 0
+apply-anywhere draft-set --id berea --key why_us --text "Approved essay text..."
 apply-anywhere next
-apply-anywhere inspect "https://admissions.berea.edu/account/register" --id berea
-apply-anywhere fill "https://admissions.berea.edu/account/register" --id berea
+apply-anywhere inspect "https://admissions.berea.edu/account/register" --id berea --session berea
+apply-anywhere fill "https://admissions.berea.edu/account/register" --id berea --session berea
 apply-anywhere status --id berea --set hitl_review
 ```
 
@@ -88,9 +91,10 @@ apply-anywhere/
 ├── .claude-plugin/plugin.json      # Claude Code manifest
 ├── .codex-plugin/plugin.json       # Codex manifest
 ├── commands/                       # Slash command prompts (/init, /addinfo, /list, /draft, /apply, /status)
-├── skills/                         # Cross-agent SKILL.md definitions + portable Python engine
+├── skills/                         # Cross-agent SKILL.md definitions + portable Python engine & catalog
 ├── rules/AGENTS.md                 # Always-on safety & ask-first guardrails
-├── tests/test_apply_anywhere.py    # Automated unit tests
+├── tests/test_apply_anywhere.py    # Automated unit & packaging tests
+├── .github/workflows/ci.yml        # GitHub Actions CI & wheel smoke test
 ├── install.ps1 / install.sh        # One-command cross-agent installers
 └── pyproject.toml
 ```

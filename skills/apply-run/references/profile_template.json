@@ -1,10 +1,12 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "candidate": {
     "first_name": "",
+    "middle_name": "",
     "last_name": "",
     "full_name": "",
     "alias": "",
+    "gender": "",
     "dob": {
       "iso": "",
       "dd_mm_yyyy": "",
@@ -16,12 +18,19 @@
       "day": ""
     },
     "nationality": "",
+    "citizenship_country": "",
+    "passport": {
+      "number": "",
+      "issuing_country": "",
+      "expiry_iso": ""
+    },
     "religion": "",
     "category": "",
     "email": "",
     "phone": "",
     "address": {
       "line1": "",
+      "line2": "",
       "city": "",
       "district": "",
       "state": "",
@@ -40,39 +49,53 @@
   "academics": {
     "current_grade": "",
     "intended_degree": "",
+    "intended_major": "",
+    "preferred_intake": "",
+    "gpa_or_percentage": "",
+    "grade_10_score": "",
+    "grade_12_score": "",
+    "graduation_year": "",
     "current_school": {
       "name": "",
       "school_code": "",
-      "board": ""
+      "board": "",
+      "city": "",
+      "country": ""
     },
     "standardized_tests": {
       "sat": null,
       "act": null,
       "ielts": null,
       "toefl": null,
-      "duolingo": null
+      "duolingo": null,
+      "gre": null
     }
   },
+  "recommenders": [],
   "extracurriculars": {
     "headline": "",
     "projects": [],
     "essays": {
       "bio_short": "",
-      "statement_core": ""
+      "statement_core": "",
+      "why_major": ""
     }
   },
+  "drafts": {},
   "documents": {
     "docs_dir": "",
     "photo": null,
     "signature": null,
     "transcript": null,
     "passport": null,
-    "certificates": []
+    "cv_resume": null,
+    "certificates": [],
+    "scanned_files": []
   },
   "preferences": {
     "international_student": true,
     "ask_before_apply": true,
     "free_or_waiver_only": true,
-    "regions": ["USA", "Europe", "Russia", "Japan", "Canada", "Central Asia", "Latin America"]
+    "regions": ["USA", "Europe", "UK", "Canada", "Asia", "Russia", "Central Asia", "Australia", "Latin America", "India"]
   }
 }

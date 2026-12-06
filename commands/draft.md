@@ -7,4 +7,4 @@ Generate tailored application essays using ONLY verified facts in `.apply-anywhe
 
 1. Read `.apply-anywhere/profile.json` and check exact word limits for the target portal (e.g., Common App 250–650 words, MIT <=225 words, Harvard <=150 words).
 2. Write the drafts to `.apply-anywhere/draft_answers.md`, marking any unknown personal anecdote with `[ADD ...]`.
-3. Display the drafts to the user and verify word counts. Do NOT paste or submit essays into any portal until the user explicitly approves.
+3. Display the drafts to the user and verify word counts. Do NOT paste or submit essays into any portal until the user explicitly approves, then save approved answers via `apply-anywhere draft-set --id <target-id> --key <why_us|statement_core|why_major|bio_short> --text "..."`.
