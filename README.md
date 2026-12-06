@@ -45,7 +45,7 @@ playwright install firefox
 
 | Command | Skill ID | What It Does |
 | :--- | :--- | :--- |
-| `/init` | `apply-init` | Creates `.apply-anywhere/` (`profile.json`, `targets.csv`, `applications.db`, `runs/`). |
+| `/init` | `apply-init` | Creates `.apply-anywhere/` and walks you through adding your personal, academic, family, and document info step-by-step. |
 | `/addinfo` | `apply-addinfo` | Captures personal, family, academic, and project info + indexes your local documents folder. |
 | `/list` | `apply-list` | Lists and filters universities by region, degree track, status, or `$0`/fee-waiver eligibility. |
 | `/draft` | `apply-draft` | Drafts profile-grounded essays into `.apply-anywhere/draft_answers.md` for review first. |
